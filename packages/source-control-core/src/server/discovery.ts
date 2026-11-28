@@ -243,11 +243,14 @@ function probeCli(input: {
       ),
       Effect.catch((cause) =>
         Effect.gen(function* () {
-          // Only a genuine spawn failure (e.g. ENOENT) means the CLI is absent. Any other failure
-          // (timeout, non-zero exit) keeps it "available" so `probeSourceControlProvider` still
-          // runs the fast `account show` auth probe instead of short-circuiting to the install
-          // hint.
-          const status = cause._tag === "VcsProcessSpawnError" ? "missing" : "available";
+          // A spawn failure means the CLI is absent, and so does a rejected version when another
+          // program shares the name (`gt`). Any other failure keeps it "available" so the fast
+          // auth probe still runs instead of short-circuiting to the install hint.
+          const status =
+            cause._tag === "VcsProcessSpawnError" ||
+            (input.spec.rejectedVersionMeansMissing === true && isVcsProcessExitError(cause))
+              ? "missing"
+              : "available";
           return {
             kind: input.spec.kind,
             label: input.spec.label,
