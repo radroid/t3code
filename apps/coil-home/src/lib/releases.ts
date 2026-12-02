@@ -25,7 +25,10 @@ export interface Manifest {
 }
 
 export async function fetchLatestManifest(): Promise<Manifest> {
-  const cached = sessionStorage.getItem(CACHE_KEY);
+  let cached: string | null = null;
+  try {
+    cached = sessionStorage.getItem(CACHE_KEY);
+  } catch {}
   if (cached) return JSON.parse(cached);
 
   const data = await fetch(MANIFEST_URL).then((r) => r.json());
@@ -33,7 +36,9 @@ export async function fetchLatestManifest(): Promise<Manifest> {
   // Only cache a manifest that carries assets — a transient relay error must not stick
   // around for the rest of the session.
   if (data?.assets) {
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    } catch {}
   }
 
   return data;
