@@ -13,9 +13,13 @@
         ".coderabbit.config.ts",
         ".github/scripts/thread-transfer-report.cjs",
         ".github/scripts/pr-limits.cjs",
+        ".github/scripts/test-delta.cjs",
       ],
-      // coil: only retired upstream workflows ran this (scripts/coil/sync-upstream.sh).
-      "ignore": [".github/scripts/mirror-play-apk.cjs"],
+      // coil: only retired upstream workflows ran these (scripts/coil/sync-upstream.sh).
+      "ignore": [
+        ".github/scripts/mirror-play-apk.cjs",
+        ".github/scripts/mobile-preview-comment.cjs",
+      ],
       "vite": { "entry": [".github/**/*.test.cjs"] },
       "vitest": { "entry": [".github/**/*.test.cjs"] },
     },
@@ -36,6 +40,7 @@
         "fixtures/*/*.js",
         "knip-schemas.ts",
         "linux-after-pack.ts",
+        "mobile-behavior/fake-fx.ts",
         "mobile-behavior/run.ts",
         "mobile-native-client.ts",
         // e2e loads its config and the scenarios by path, and starts the app script.
@@ -50,14 +55,12 @@
       ],
       "ignoreDependencies": ["esbuild"],
       // The `t3` npm package's files: copied into the package, never imported.
-      // knip-schemas.test.ts writes a throwaway project to .knip-test-*, which a
-      // knip run beside it in check:changed must not report.
       // coil: worklog runs by path, and the rest only ran from retired upstream workflows.
       "ignore": [
         "npm-launcher/**",
-        ".knip-test-*/**",
         "coil/**",
         "build-cli-archive.ts",
+        "generate-release-notes.ts",
         "notify-discord-release.ts",
         "resolve-nightly-release.ts",
         "smoke-cli-archive.ts",
@@ -132,6 +135,10 @@
       // `astro check` runs from the typecheck task in vite.config.ts, which knip does not read.
       // The build task in vite.config.ts depends on @t3tools/docs#build and copies its output.
       "ignoreDependencies": ["@astrojs/check", "@t3tools/docs"],
+    },
+    "apps/mobile-nitro": {
+      // A ui primitive the trial's thread and PR screens adopt next; nothing renders it yet.
+      "ignore": ["src/ui/EnvironmentConnectionNotice.tsx"],
     },
     "apps/mobile": {
       // Expo loads plugins and the fingerprint config by string; Metro embeds the browser entry in the native WebView.
