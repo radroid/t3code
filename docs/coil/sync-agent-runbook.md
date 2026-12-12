@@ -81,7 +81,7 @@ failure means fix the build.
 
 ### A `push-failed` issue is not a conflict — do not send the agent
 
-`**Result:** push-failed` means the merge was clean and typecheck/lint/test were all green, and
+`**Result:** push-failed` means the merge was clean and check and test were all green, and
 then the fast-forward `git push origin main` was rejected. Replaying the merge fixes nothing.
 
 **Read the push output in the issue before doing anything.** If it says `fetch first` /
@@ -146,7 +146,7 @@ This is the checklist the workflow prompt mirrors — follow it if you resolve l
    really exists upstream, delete the fork's redundant copy as its own commit on the branch, and
    note it in the PR. (The old rebase-era "dropped patch" escalation is gone; nothing can vanish
    on its own any more.)
-6. Verify: `vp run typecheck && vp run lint`, then the tests in two runs with web last and alone,
+6. Verify: `vp run check`, then the tests in two runs with web last and alone,
    as `scripts/coil/sync-upstream.sh` does. Web is split in two because one headless Chromium
    running the whole suite can lose its page late in the run:
 
@@ -201,7 +201,7 @@ which is measured against that merge-base. The merge commit is the whole point o
 what records that this range is absorbed.
 
 The branch is `coil/sync-<workflow run id>` — the run id, not the issue number. A **draft** PR means
-the resolver could not get all three verify steps green; read its issue comment before anything else.
+the resolver could not get every verify step green; read its issue comment before anything else.
 
 **1. Get a CI signal — it may not appear on its own.** `coil-ci.yml` has a `push` trigger on
 `coil/sync-**` and a `pull_request` trigger, but GitHub creates no workflow run from an event its own

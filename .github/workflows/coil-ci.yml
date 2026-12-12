@@ -2,7 +2,7 @@
 #
 # Upstream's ci.yml runs on blacksmith-* runners the fork has no access to, so it never runs
 # here and PRs show "no checks". This runs the same fast checks on ubuntu-latest so every fork
-# PR (and every push to main / a sync branch) gets an independent typecheck/lint/test gate.
+# PR (and every push to main / a sync branch) gets an independent check/test gate.
 #
 # NOTE: a sync PR is an ordinary PR now that the fork merges upstream instead of rebasing onto it
 # — `main` is an ancestor of the branch, GitHub can build the merge ref, and `pull_request` fires
@@ -42,13 +42,14 @@ jobs:
           cache: true
           run-install: true
 
-      # Run both even if typecheck fails, so a single run reports every failure.
-      - name: Typecheck
-        run: vp run typecheck
+      # Format, lint and type errors in one pass, with the Effect diagnostics (upstream's `vpr check`).
+      - name: Check
+        run: vp run check
 
-      - name: Lint
+      # The Astro sites and the update relay keep their own typecheck tasks outside that pass.
+      - name: Typecheck the remaining packages
         if: ${{ !cancelled() }}
-        run: vp run lint
+        run: vp run -r typecheck
 
   # The test jobs mirror upstream's ci.yml split: web and server each get their own runners, and
   # everything else shares one. In a single job (before 2026-10-08) the web suite ran alongside

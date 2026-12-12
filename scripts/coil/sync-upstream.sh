@@ -25,7 +25,7 @@
 #   UPSTREAM_BRANCH   (default: main)
 #   LOCAL_BRANCH      (default: main)
 #   RUN               command prefix for package scripts (default: "vp run")
-#   VERIFY            space-separated script names (default: "typecheck lint test")
+#   VERIFY            space-separated script names (default: "check test")
 #   STATUS_FILE       (default: ./coil-sync-status.json)
 #   SKIP_VERIFY=1     merge only, skip verification (used by callers that verify separately)
 #   LOCKFILE_INSTALL  command that re-resolves pnpm-lock.yaml when it is the only conflict
@@ -38,7 +38,7 @@ UPSTREAM_REMOTE="${UPSTREAM_REMOTE:-upstream}"
 UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-main}"
 LOCAL_BRANCH="${LOCAL_BRANCH:-main}"
 RUN="${RUN:-vp run}"
-VERIFY="${VERIFY:-typecheck lint test}"
+VERIFY="${VERIFY:-check test}"
 STATUS_FILE="${STATUS_FILE:-./coil-sync-status.json}"
 SKIP_VERIFY="${SKIP_VERIFY:-0}"
 # CI defaults pnpm to --frozen-lockfile, which would refuse the very re-resolution this is for.

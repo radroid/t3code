@@ -205,7 +205,7 @@ it("installs before verify only when the merge changed dependencies", () => {
       const result = runSync(fixture.fork, {
         SKIP_VERIFY: "0",
         RUN: "true",
-        VERIFY: "typecheck",
+        VERIFY: "check",
         DEPS_INSTALL: `touch ${marker}`,
       });
 
