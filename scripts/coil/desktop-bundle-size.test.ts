@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Writes a real asar fixture to a temp dir; the point is to
+// oxlint-disable effecttsgo/node-builtin-import -- Writes a real asar fixture to a temp dir; the point is to
 // exercise the plain-Node file handling that verify-desktop-bundle.mjs uses on a CI runner.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";

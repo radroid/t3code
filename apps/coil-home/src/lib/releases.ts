@@ -31,6 +31,7 @@ export async function fetchLatestManifest(): Promise<Manifest> {
   } catch {}
   if (cached) return JSON.parse(cached);
 
+  // oxlint-disable-next-line effecttsgo/global-fetch -- An Astro page outside the Effect tsconfig, like upstream's marketing site.
   const data = await fetch(MANIFEST_URL).then((r) => r.json());
 
   // Only cache a manifest that carries assets — a transient relay error must not stick

@@ -115,7 +115,7 @@ function pushUnclassified(lines, bundle) {
       .join(", ");
     lines.push(
       `- \`${entry?.key ?? "?"}\` ${entry?.displayName ?? ""}${roots === "" ? "" : ` (${roots})`}` +
-        `${evidence === "" ? "" : ` — ${evidence}`}`,
+        (evidence === "" ? "" : ` — ${evidence}`),
     );
   }
   pushOverflow(lines, entries.length - MAX_UNCLASSIFIED, "project");

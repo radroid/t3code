@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off - A one-shot CLI that only reads `git log` output.
+// oxlint-disable effecttsgo/node-builtin-import -- A one-shot CLI that only reads `git log` output.
 /**
  * Lists what an upstream sync brought in, for users rather than builders, by dropping dev-only
  * conventional-commit types and grouping the rest (no model involved). Every sync PR body starts

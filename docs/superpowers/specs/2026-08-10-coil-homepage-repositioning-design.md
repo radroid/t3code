@@ -118,7 +118,7 @@ The shipped copy reads "T3X is free, open source, and current with upstream." Be
 
 - Nav brand: `Coil`, `aria-label="Coil home"`.
 - Title: `Coil — a T3 Code fork`. Description: `Coil — a personal fork of T3 Code by Curly Cloud,
-with auto-updates, push notifications, and a daily upstream sync.`
+  with auto-updates, push notifications, and a daily upstream sync.`
 - Footer: `© {year} Curly Cloud · MIT · a fork of T3 Code by T3 Tools Inc`.
 - The terminal mock in `#open` goes with that section; no other mock references the old name.
 

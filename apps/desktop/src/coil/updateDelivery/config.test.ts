@@ -93,9 +93,9 @@ describe("parseBuildNumber", () => {
 
 describe("readEmbeddedCommitHash", () => {
   it("truncates to the 12 characters the manifest compares against", () => {
-    expect(readEmbeddedCommitHash(JSON.stringify({ t3codeCommitHash: "ABCDEF0123456789abcd" }))).toBe(
-      "abcdef012345",
-    );
+    expect(
+      readEmbeddedCommitHash(JSON.stringify({ t3codeCommitHash: "ABCDEF0123456789abcd" })),
+    ).toBe("abcdef012345");
   });
 
   it("is undefined when the field is absent", () => {

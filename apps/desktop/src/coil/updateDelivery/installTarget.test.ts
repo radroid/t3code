@@ -24,7 +24,9 @@ describe("isTranslocatedPath", () => {
   });
 
   it("does not flag a path that merely mentions the word", () => {
-    expect(isTranslocatedPath("/Users/me/AppTranslocationNotes/T3.app/Contents/MacOS/T3")).toBe(false);
+    expect(isTranslocatedPath("/Users/me/AppTranslocationNotes/T3.app/Contents/MacOS/T3")).toBe(
+      false,
+    );
   });
 });
 

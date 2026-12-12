@@ -181,12 +181,12 @@ NodeTest.test("dayWindow is a calendar day, not 86_400_000 ms, across every DST 
     // And the whole point: what `start + 86_400_000` would have produced instead.
     const naiveIsMidnight = observed.naiveHour === 0 && observed.naiveMinute === 0;
     if (hours === 24) {
-      NodeAssert.equal(observed.naiveEndKey, next, `${label}`);
-      NodeAssert.ok(naiveIsMidnight, `${label}`);
+      NodeAssert.equal(observed.naiveEndKey, next, label);
+      NodeAssert.ok(naiveIsMidnight, label);
     } else if (hours > 24) {
       // A long day: 24h lands back inside the same date, so the tail of the day is dropped.
       NodeAssert.equal(observed.naiveEndKey, day, `${label}: naive end stays inside the day`);
-      NodeAssert.ok(!naiveIsMidnight, `${label}`);
+      NodeAssert.ok(!naiveIsMidnight, label);
     } else {
       // A short day: 24h overshoots past midnight into the next day, double-counting it.
       NodeAssert.equal(observed.naiveEndKey, next, `${label}: naive end spills into the next day`);

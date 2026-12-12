@@ -115,7 +115,7 @@ jobs:
           T3CODE_DESKTOP_UPDATE_REPOSITORY: pingdotgg/t3code
         run: |
           set +e
-          RUN="vp run" VERIFY="typecheck lint test" \
+          RUN="vp run" VERIFY="check test" \
             scripts/coil/sync-upstream.sh
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
@@ -226,7 +226,7 @@ jobs:
           STATUS="$(cat coil-sync-status.json 2>/dev/null || echo '{"result":"unknown"}')"
           RESULT="$(echo "$STATUS" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("result","unknown"))' 2>/dev/null || echo unknown)"
           EXTRA=""
-          FIX='▶ **To fix:** comment `@claude resolve` on this issue (or run the *coil sync resolve (agent)* workflow). An agent replays the merge, resolves the conflicts, runs typecheck/lint/test, and opens an ordinary PR for review — nothing is pushed to `main`. Runbook: `docs/coil/sync-agent-runbook.md`.'
+          FIX='▶ **To fix:** comment `@claude resolve` on this issue (or run the *coil sync resolve (agent)* workflow). An agent replays the merge, resolves the conflicts, runs check and test, and opens an ordinary PR for review — nothing is pushed to `main`. Runbook: `docs/coil/sync-agent-runbook.md`.'
 
           if [[ -n "$PUSH_CODE" && "$PUSH_CODE" != "0" ]]; then
             # Merge and verify were GREEN — the status JSON says so, which is exactly why both

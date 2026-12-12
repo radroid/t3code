@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 // Durable Object class because wrangler requires it, which drags in `cloudflare:workers` — a
 // runtime-only module with no node equivalent. The shim never touches the class; it is exported
 // only so deploying over the existing Worker is not read as a class deletion.
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- `cloudflare:workers` exists only in the Workers runtime.
 vi.mock("cloudflare:workers", () => ({
   DurableObject: class {
     protected readonly ctx = undefined;
