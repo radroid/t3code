@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Builds disposable on-disk git repos for the range reader.
+// oxlint-disable effecttsgo/node-builtin-import -- Builds disposable on-disk git repos for the range reader.
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";

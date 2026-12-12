@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 // The entry module re-exports the Durable Object class, which drags in the runtime-only
 // `cloudflare:workers`. These tests exercise the routing shell, not the channel, so the stand-in
 // only has to be extendable (its one member exists because an empty class is a lint error).
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- `cloudflare:workers` exists only in the Workers runtime.
 vi.mock("cloudflare:workers", () => ({
   DurableObject: class {
     protected readonly ctx = undefined;

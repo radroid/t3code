@@ -43,7 +43,7 @@ issue that an agent picks up. Two gaps surfaced in production:
    whole creation when the label lookup lags behind the preceding `gh label create` (GitHub
    API replication race) or the label is absent. Both scheduled runs (2026-07-24 verify-fail,
    2026-07-25 conflict in `docs/coil/SEAMS.md`) went red with **no issue ever created**, so the
-   handoff channel was silent. *(Fixed separately — see the escalation-resilience commit.)*
+   handoff channel was silent. _(Fixed separately — see the escalation-resilience commit.)_
 2. **The handoff model is a scheduled poller, not on-demand.** `docs/coil/sync-agent-runbook.md`
    assumed a **daily Claude scheduled routine** the user wires up in the Claude app, which runs
    every day and mostly no-ops. The user wants the opposite: do nothing until a conflict
@@ -52,7 +52,7 @@ issue that an agent picks up. Two gaps surfaced in production:
 ## Goal
 
 When the daily sync escalates, the user fixes a complicated merge by a **single action** —
-commenting `@claude resolve` on the auto-created issue (or clicking *Run workflow*) — and gets
+commenting `@claude resolve` on the auto-created issue (or clicking _Run workflow_) — and gets
 back a **PR to review**. No always-on routine, no local machine required.
 
 ## Non-goals
@@ -113,7 +113,7 @@ Threat model: mostly "the LLM does something wrong," on a fork with a single tru
 - **`main` protection is by convention, not structure.** The job needs `contents: write` to push
   its branch, and that same token could technically force-push `main`. The agent is instructed to
   push only `coil/sync-*` + open a PR, and the **human PR-review gate** is the real backstop; if
-  verify isn't green it opens a *draft* PR instead of claiming success. A branch-protection
+  verify isn't green it opens a _draft_ PR instead of claiming success. A branch-protection
   ruleset on `main` would enforce this structurally — but it would also block the daily sync's
   intentional `--force-with-lease` push to `main`, so adopting it means moving the daily job to a
   PR too. Left as an opt-in hardening.
@@ -139,12 +139,12 @@ secret names so whichever the install flow set will work.
 
 ## Deliverables
 
-| Artifact | Path | Upstream conflict risk |
-| --- | --- | --- |
-| Resolver workflow | `.github/workflows/coil-sync-resolve.yml` | none (new file) |
-| Escalation CTA | `.github/workflows/coil-upstream-sync.yml` (body text) | none (t3x-owned) |
-| Runbook rewrite | `docs/coil/sync-agent-runbook.md` | none (t3x-owned) |
-| This spec | `docs/superpowers/specs/2026-07-25-sync-conflict-agent-design.md` | none (new file) |
+| Artifact          | Path                                                              | Upstream conflict risk |
+| ----------------- | ----------------------------------------------------------------- | ---------------------- |
+| Resolver workflow | `.github/workflows/coil-sync-resolve.yml`                         | none (new file)        |
+| Escalation CTA    | `.github/workflows/coil-upstream-sync.yml` (body text)            | none (t3x-owned)       |
+| Runbook rewrite   | `docs/coil/sync-agent-runbook.md`                                 | none (t3x-owned)       |
+| This spec         | `docs/superpowers/specs/2026-07-25-sync-conflict-agent-design.md` | none (new file)        |
 
 ## Rollback
 

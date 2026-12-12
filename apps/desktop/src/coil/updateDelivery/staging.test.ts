@@ -26,9 +26,9 @@ describe("partial downloads", () => {
 
 describe("checkDiskSpace", () => {
   it("allows a download with room to spare", () => {
-    expect(
-      checkDiskSpace({ assetBytes: 250_000_000, freeBytes: 40_000_000_000 }).kind,
-    ).toBe("sufficient");
+    expect(checkDiskSpace({ assetBytes: 250_000_000, freeBytes: 40_000_000_000 }).kind).toBe(
+      "sufficient",
+    );
   });
 
   it("refuses when only the download itself would fit", () => {

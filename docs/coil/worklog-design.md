@@ -101,13 +101,13 @@ Confirmed by direct inspection on 2026-08-10 (83 threads / 549 turns / 12 projec
 - `projection_projects(project_id, title, workspace_root, deleted_at, ...)` — `workspace_root`
   is the repo path. Two rows can share a title (`t3code` appears twice, different roots).
 - `projection_threads(thread_id, project_id, title, branch, worktree_path, created_at,
-updated_at, deleted_at, archived_at, model_selection_json, latest_user_message_at)` —
+  updated_at, deleted_at, archived_at, model_selection_json, latest_user_message_at)` —
   titles are model-generated and genuinely descriptive ("Sync fork with upstream and verify
   release"); they are the single best free signal. `worktree_path` is populated for only
   7/83 threads — **do not depend on it**. `model_selection_json` is
   `{"instanceId":"claudeAgent","model":"claude-opus-4-8","options":[…]}`.
 - `projection_turns(thread_id, turn_id, state, requested_at, started_at, completed_at,
-checkpoint_files_json)` — timing lives here. `checkpoint_files_json` is
+  checkpoint_files_json)` — timing lives here. `checkpoint_files_json` is
   `[{path, kind, additions, deletions}]`, **empty for ~62% of turns**, so file-level stats
   from turns are a bonus, never the backbone. Running turns have `completed_at = null`.
 - `projection_thread_activities(kind, tone, summary, payload_json, created_at, sequence)` —
@@ -115,7 +115,7 @@ checkpoint_files_json)` — timing lives here. `checkpoint_files_json` is
   `summary` is a generic label ("Command run", "File change", "Task completed"). The real
   signal is `payload_json`:
   - `task.progress` → `{taskId, title, detail, lastToolName, usage:{total_tokens, tool_uses,
-duration_ms}}`. `title` _is_ a condensed description, and `usage.total_tokens` is
+    duration_ms}}`. `title` _is_ a condensed description, and `usage.total_tokens` is
     **cumulative per `taskId`** — take the max per task, then sum; never add the rows.
   - `tool.completed` / `tool.started` → `{itemType, detail, data:{toolName, input, result}}`.
     `detail` is a short "Bash: …"-style line. **`data.result` contains full tool output —

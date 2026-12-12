@@ -16,7 +16,9 @@ const NOW = 1_800_000_000_000;
 
 describe("assessConnection", () => {
   it("is healthy while heartbeats keep arriving", () => {
-    expect(assessConnection({ lastByteAtMs: NOW - 5_000, nowMs: NOW })).toEqual({ kind: "healthy" });
+    expect(assessConnection({ lastByteAtMs: NOW - 5_000, nowMs: NOW })).toEqual({
+      kind: "healthy",
+    });
   });
 
   it("tolerates a single dropped heartbeat", () => {

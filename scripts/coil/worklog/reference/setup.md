@@ -47,7 +47,7 @@ evidence (session count, repo root basename). Then ask **once**:
 > For each project, tell me: **public** (I can name it and link it), **generic** (describe the
 > work but never name the client), **private** (count the hours, say nothing), or **skip**
 > (leave it out entirely). A one-line answer per project is plenty — e.g. `tidepool: public,
-github.com/example-user/tidepool`. Anything you don't answer stays private.
+> github.com/example-user/tidepool`. Anything you don't answer stays private.
 >
 > 1. `tidepool` — Tidepool (14 sessions, repo `tidepool`)
 > 2. `quill` — Quill (6 sessions, repo `quill`)

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The ~470 MB download is hashed incrementally as it streams; Effect Crypto only digests a whole buffer.
+// oxlint-disable effecttsgo/node-builtin-import -- The ~470 MB download is hashed incrementally as it streams; Effect Crypto only digests a whole buffer.
 /**
  * Getting the announced build onto this disk, swap-ready, before the user is told anything, so the
  * click is only a delete and a rename. Every abandoned attempt returns a `StagingError` that the
