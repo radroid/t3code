@@ -128,8 +128,8 @@
       // named subcomponents even before they have callers; the file audit still
       // reports an entire component module when nothing imports it.
       "ignoreIssues": { "src/components/ui/*.tsx": ["exports", "nsExports", "duplicates"] },
-      // coil: only the retired release.yml ran this.
-      "ignore": ["scripts/verify-built-boot.ts"],
+      // coil: only the retired release.yml and ci.yml ran these.
+      "ignore": ["scripts/verify-built-boot.ts", "scripts/verify-eager-chunks.ts"],
     },
     "apps/docs": {
       // The blume CLI loads its config and component overrides by file name.
