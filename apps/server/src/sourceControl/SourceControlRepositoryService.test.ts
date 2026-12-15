@@ -18,6 +18,7 @@ import {
 
 import * as ServerConfig from "../config.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import * as VcsProcess from "../vcs/VcsProcess.ts";
 import type * as SourceControlProvider from "@t3tools/source-control-core/server/SourceControlProvider";
 import * as SourceControlProviderRegistry from "./SourceControlProviderRegistry.ts";
 import * as SourceControlRepositoryService from "./SourceControlRepositoryService.ts";
@@ -32,10 +33,7 @@ function makeProvider(
   overrides: Partial<SourceControlProvider.SourceControlProvider["Service"]> = {},
 ): SourceControlProvider.SourceControlProvider["Service"] {
   const unsupported = (operation: string) =>
-    Effect.die(`unexpected provider operation ${operation}`) as Effect.Effect<
-      never,
-      SourceControlProviderError
-    >;
+    Effect.die(`unexpected provider operation ${operation}`);
 
   return {
     kind: SourceControlProviderKind.make("github"),
@@ -83,27 +81,44 @@ function layer(input: {
   readonly git?: Partial<GitVcsDriver.GitVcsDriver["Service"]>;
   readonly fileSystem?: FileSystem.FileSystem;
 }) {
+  const provider = input.provider ?? makeProvider();
+  const baseGitLayer = GitVcsDriver.layer.pipe(
+    Layer.provide(VcsProcess.layer),
+    Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+  );
   const layerService = SourceControlRepositoryService.layer.pipe(
     Layer.provide(
-      Layer.mock(SourceControlProviderRegistry.SourceControlProviderRegistry)({
-        resolveLink: () => Effect.undefined,
-        get: () => Effect.succeed(input.provider ?? makeProvider()),
-      }),
+      Layer.succeed(
+        SourceControlProviderRegistry.SourceControlProviderRegistry,
+        SourceControlProviderRegistry.SourceControlProviderRegistry.of({
+          resolveLink: () => Effect.undefined,
+          get: () => Effect.succeed(provider),
+          resolveHandle: () => Effect.succeed({ provider, context: null }),
+          resolve: () => Effect.succeed(provider),
+          discover: Effect.succeed([]),
+        }),
+      ),
     ),
     Layer.provide(
-      Layer.mock(GitVcsDriver.GitVcsDriver)({
-        execute: () => Effect.succeed(processOutput()),
-        invalidateRefs: () => Effect.void,
-        ensureRemote: () => Effect.succeed("origin"),
-        pushCurrentBranch: () =>
-          Effect.succeed({
-            status: "pushed" as const,
-            branch: "feature/remote-v1",
-            upstreamBranch: "origin/feature/remote-v1",
-            setUpstream: true,
+      Layer.effect(
+        GitVcsDriver.GitVcsDriver,
+        Effect.map(GitVcsDriver.GitVcsDriver, (base) =>
+          GitVcsDriver.GitVcsDriver.of({
+            ...base,
+            execute: () => Effect.succeed(processOutput()),
+            invalidateRefs: () => Effect.void,
+            ensureRemote: () => Effect.succeed("origin"),
+            pushCurrentBranch: () =>
+              Effect.succeed({
+                status: "pushed" as const,
+                branch: "feature/remote-v1",
+                upstreamBranch: "origin/feature/remote-v1",
+                setUpstream: true,
+              }),
+            ...input.git,
           }),
-        ...input.git,
-      }),
+        ),
+      ).pipe(Layer.provide(baseGitLayer)),
     ),
     Layer.provide(
       ServerConfig.layerTest(
@@ -265,11 +280,7 @@ it.effect("reports clone progress from git's stderr and keeps its error text on 
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
-function rejectingSsh(
-  urls: Array<string>,
-  httpsFails: boolean,
-  reason: GitCommandError["reason"] = "authentication_failed",
-) {
+function rejectingSsh(urls: Array<string>, httpsFails = false) {
   return {
     execute: (input: GitVcsDriver.ExecuteGitInput) =>
       Effect.gen(function* () {
@@ -287,7 +298,7 @@ function rejectingSsh(
           operation: input.operation,
           command: "git",
           cwd: input.cwd,
-          reason,
+          reason: "authentication_failed",
           detail: "Git command exited with a non-zero status.",
         });
       }),
@@ -316,7 +327,7 @@ const cloneInTemporaryDirectory = (
 it.effect("retries a clone over HTTPS when the SSH login is refused", () =>
   Effect.gen(function* () {
     const urls: Array<string> = [];
-    const result = yield* cloneInTemporaryDirectory(rejectingSsh(urls, false), {
+    const result = yield* cloneInTemporaryDirectory(rejectingSsh(urls), {
       remoteUrl: CLONE_URLS.sshUrl,
     });
 
@@ -340,43 +351,39 @@ it.effect("reports both failures when the HTTPS retry fails too", () =>
   }),
 );
 
-it.effect.each(["git@ssh.dev.azure.com:v3/Fabrikam/Project1/fab_repo"])(
-  "retries Azure SSH URL %s using its HTTPS host and repository path",
-  (remoteUrl) =>
-    Effect.gen(function* () {
-      const urls: Array<string> = [];
-      const result = yield* cloneInTemporaryDirectory(rejectingSsh(urls, false), {
-        remoteUrl,
-      });
+it.effect("retries an Azure SSH URL using its HTTPS host and repository path", () =>
+  Effect.gen(function* () {
+    const remoteUrl = "git@ssh.dev.azure.com:v3/Fabrikam/Project1/fab_repo";
+    const urls: Array<string> = [];
+    const result = yield* cloneInTemporaryDirectory(rejectingSsh(urls), {
+      remoteUrl,
+    });
 
-      assert.deepStrictEqual(urls, [
-        remoteUrl,
-        "https://dev.azure.com/Fabrikam/Project1/_git/fab_repo",
-      ]);
-      assert.strictEqual(result.remoteUrl, "https://dev.azure.com/Fabrikam/Project1/_git/fab_repo");
-    }),
+    assert.deepStrictEqual(urls, [
+      remoteUrl,
+      "https://dev.azure.com/Fabrikam/Project1/_git/fab_repo",
+    ]);
+    assert.strictEqual(result.remoteUrl, "https://dev.azure.com/Fabrikam/Project1/_git/fab_repo");
+  }),
 );
 
-it.effect.each([["the caller asked for SSH", "ssh", "authentication_failed"]] as const)(
-  "does not retry over HTTPS when %s",
-  ([, protocol, reason]) =>
-    Effect.gen(function* () {
-      const urls: Array<string> = [];
-      yield* Effect.flip(
-        cloneInTemporaryDirectory(rejectingSsh(urls, false, reason), {
-          remoteUrl: CLONE_URLS.sshUrl,
-          ...(protocol === undefined ? {} : { protocol }),
-        }),
-      );
+it.effect("does not retry over HTTPS when the caller asked for SSH", () =>
+  Effect.gen(function* () {
+    const urls: Array<string> = [];
+    yield* Effect.flip(
+      cloneInTemporaryDirectory(rejectingSsh(urls), {
+        remoteUrl: CLONE_URLS.sshUrl,
+        protocol: "ssh",
+      }),
+    );
 
-      assert.deepStrictEqual(urls, [CLONE_URLS.sshUrl]);
-    }),
+    assert.deepStrictEqual(urls, [CLONE_URLS.sshUrl]);
+  }),
 );
 
 function rejectingHttps(
   calls: Array<{ readonly url: string; readonly env: NodeJS.ProcessEnv | undefined }>,
-  sshFails: boolean,
-  reason: GitCommandError["reason"] = "authentication_failed",
+  sshFails = false,
 ) {
   return {
     execute: (input: GitVcsDriver.ExecuteGitInput) =>
@@ -395,7 +402,7 @@ function rejectingHttps(
           operation: input.operation,
           command: "git",
           cwd: input.cwd,
-          reason,
+          reason: "authentication_failed",
           detail: "Git command exited with a non-zero status.",
         });
       }),
@@ -405,7 +412,7 @@ function rejectingHttps(
 it.effect("retries a GitHub HTTPS clone over SSH when HTTPS authentication is refused", () =>
   Effect.gen(function* () {
     const calls: Array<{ readonly url: string; readonly env: NodeJS.ProcessEnv | undefined }> = [];
-    const result = yield* cloneInTemporaryDirectory(rejectingHttps(calls, false), {
+    const result = yield* cloneInTemporaryDirectory(rejectingHttps(calls), {
       remoteUrl: "https://github.com/octocat/t3code.git",
     });
 
@@ -437,25 +444,18 @@ it.effect("reports both failures and setup guidance when the GitHub SSH retry fa
 );
 
 it.effect.each([
-  [
-    "the caller asked for HTTPS",
-    "https://github.com/octocat/t3code.git",
-    undefined,
-    "https",
-    "authentication_failed",
-  ],
+  ["the caller asked for HTTPS", "https://github.com/octocat/t3code.git", undefined, "https"],
   [
     "the remote is not GitHub",
     "https://gitlab.com/octocat/t3code.git",
     SourceControlProviderKind.make("github"),
     undefined,
-    "authentication_failed",
   ],
-] as const)("does not retry over SSH when %s", ([, remoteUrl, provider, protocol, reason]) =>
+] as const)("does not retry over SSH when %s", ([, remoteUrl, provider, protocol]) =>
   Effect.gen(function* () {
     const calls: Array<{ readonly url: string; readonly env: NodeJS.ProcessEnv | undefined }> = [];
     yield* Effect.flip(
-      cloneInTemporaryDirectory(rejectingHttps(calls, false, reason), {
+      cloneInTemporaryDirectory(rejectingHttps(calls), {
         remoteUrl,
         ...(provider === undefined ? {} : { provider }),
         ...(protocol === undefined ? {} : { protocol }),
@@ -532,26 +532,13 @@ it.effect("strips embedded credentials from the remote URL it reports", () =>
     const path = yield* Path.Path;
     const parent = yield* fs.makeTempDirectoryScoped({ prefix: "t3-source-control-redact-" });
     const destinationPath = path.join(parent, "t3code");
-    const cloneArgs: Array<ReadonlyArray<string>> = [];
     const result = yield* Effect.gen(function* () {
       const service = yield* SourceControlRepositoryService.SourceControlRepositoryService;
       return yield* service.prepareClone({
         remoteUrl: "https://user:s3cret@github.com/octocat/t3code.git",
         destinationPath,
       });
-    }).pipe(
-      Effect.provide(
-        layer({
-          git: {
-            execute: (input) =>
-              Effect.sync(() => {
-                cloneArgs.push(input.args);
-                return processOutput();
-              }),
-          },
-        }),
-      ),
-    );
+    }).pipe(Effect.provide(layer({})));
     assert.equal(result.remoteUrl, "https://github.com/octocat/t3code.git");
     assert.equal(result.cloneUrl, "https://user:s3cret@github.com/octocat/t3code.git");
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
@@ -859,21 +846,6 @@ it.effect("publishes to the remote name returned by ensureRemote", () => {
   );
 });
 
-function failingPush(reason?: GitCommandError["reason"]) {
-  return {
-    pushCurrentBranch: (cwd: string) =>
-      Effect.fail(
-        new GitCommandError({
-          operation: "GitVcsDriver.pushCurrentBranch.pushWithRequestedRemote",
-          command: "git",
-          cwd,
-          ...(reason === undefined ? {} : { reason }),
-          detail: "Git command exited with a non-zero status.",
-        }),
-      ),
-  } satisfies Partial<GitVcsDriver.GitVcsDriver["Service"]>;
-}
-
 // regression: an auto-selected SSH remote kept failing every later fetch after a refused push
 it.effect("switches an auto-selected remote to HTTPS when the SSH push is refused", () => {
   const gitArgs: Array<ReadonlyArray<string>> = [];
@@ -906,7 +878,15 @@ it.effect("switches an auto-selected remote to HTTPS when the SSH push is refuse
           pushCurrentBranch: (cwd) => {
             pushAttempts += 1;
             return pushAttempts === 1
-              ? failingPush("authentication_failed").pushCurrentBranch(cwd)
+              ? Effect.fail(
+                  new GitCommandError({
+                    operation: "GitVcsDriver.pushCurrentBranch.pushWithRequestedRemote",
+                    command: "git",
+                    cwd,
+                    reason: "authentication_failed",
+                    detail: "Git command exited with a non-zero status.",
+                  }),
+                )
               : Effect.succeed({
                   status: "pushed" as const,
                   branch: "main",

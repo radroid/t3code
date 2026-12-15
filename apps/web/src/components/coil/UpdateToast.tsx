@@ -11,8 +11,11 @@ import type { CoilUpdateBridge, CoilUpdateState } from "@t3tools/contracts";
 
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { useThreadShells } from "~/state/entities";
+import { useAtomValue } from "@effect/atom-react";
+import { Atom } from "effect/reactivity";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { usePrimaryEnvironment } from "~/state/environments";
+import { environmentThreadShells } from "~/state/threads";
 import {
   countProgressingThreads,
   selectUpdateToastView,
@@ -30,6 +33,8 @@ import {
  * Runs only while a toast is up: an idle app should not wake for this.
  */
 const CLOCK_TICK_MS = 60_000;
+
+const NO_THREAD_SHELLS_ATOM = Atom.make<ReadonlyArray<EnvironmentThreadShell>>(Object.freeze([]));
 
 const IDLE_STATE: CoilUpdateState = { status: { kind: "idle" }, hasUpdatedBefore: false };
 
@@ -119,7 +124,9 @@ export function CoilUpdateToast() {
 
   // The idle signal. Subscribed only while a restart is armed, so the always-mounted toast does
   // not re-render on every thread change.
-  const threadShells = useThreadShells(autoRestart !== undefined);
+  const threadShells = useAtomValue(
+    autoRestart !== undefined ? environmentThreadShells.threadShellsAtom : NO_THREAD_SHELLS_ATOM,
+  );
   const primaryEnvironment = usePrimaryEnvironment();
   const progressingThreadCount = countProgressingThreads(
     threadShells,
