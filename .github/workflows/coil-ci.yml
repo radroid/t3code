@@ -51,7 +51,7 @@ jobs:
       # upstream's CI never runs it, and `vp run check` above already covers it.
       - name: Typecheck the remaining packages
         if: ${{ !cancelled() }}
-        run: vp run -r --filter '!@t3tools/terminal-ghostty' typecheck
+        run: vp run --filter '!@t3tools/monorepo' --filter '!@t3tools/terminal-ghostty' typecheck
 
   # The test jobs mirror upstream's ci.yml split: web and server each get their own runners, and
   # everything else shares one. In a single job (before 2026-10-08) the web suite ran alongside
