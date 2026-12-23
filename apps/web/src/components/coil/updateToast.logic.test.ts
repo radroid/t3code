@@ -1,5 +1,5 @@
 import type { ThreadRuntimeSummary } from "@t3tools/client-runtime/state/models";
-import { ProviderInstanceId } from "@t3tools/contracts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

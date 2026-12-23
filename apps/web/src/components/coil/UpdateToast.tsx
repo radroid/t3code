@@ -7,12 +7,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon, ChevronUpIcon, CircleFadingArrowUpIcon } from "lucide-react";
-import type { CoilUpdateBridge, CoilUpdateState } from "@t3tools/contracts";
+import type { CoilUpdateBridge, CoilUpdateState } from "@t3tools/contracts/ipc";
 
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { usePrimaryEnvironment } from "~/state/environments";
 import { environmentThreadShells } from "~/state/threads";

@@ -18,7 +18,7 @@ import * as Scope from "effect/Scope";
 import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type { CoilUpdateState, CoilUpdateStatus } from "@t3tools/contracts";
+import type { CoilUpdateState, CoilUpdateStatus } from "@t3tools/contracts/ipc";
 
 import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
 import * as DesktopShutdown from "../../app/DesktopShutdown.ts";

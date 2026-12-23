@@ -5,7 +5,7 @@
  * that appears while an update is merely downloading trains people to ignore it.
  */
 
-import type { CoilUpdateStatus } from "@t3tools/contracts";
+import type { CoilUpdateStatus } from "@t3tools/contracts/ipc";
 import {
   threadRuntimeIsActive,
   type ThreadRuntimeSummary,

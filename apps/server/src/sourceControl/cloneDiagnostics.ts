@@ -1,4 +1,4 @@
-import type { SourceControlProviderInfo } from "@t3tools/contracts";
+import type { SourceControlProviderInfo } from "@t3tools/contracts/sourceControl";
 
 import { transportSafeSourceControlErrorValue } from "@t3tools/source-control-core/server/SourceControlProvider";
 
