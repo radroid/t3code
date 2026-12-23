@@ -153,6 +153,14 @@ const nodeBinDirOf = (nodePath: string): string => {
 const backendChildEnvPatch = (): Record<string, string | undefined> =>
   Object.fromEntries(DESKTOP_BACKEND_ENV_NAMES.map((name) => [name, undefined]));
 
+// Windows can add its Detectors* layers to the app's own process. Inherited by an agent's commands,
+// they make headless Edge relaunch itself under another PID. Other layers are the user's choice.
+const withoutWindowsDetectorLayers = (compatLayer: string | undefined): string | undefined =>
+  compatLayer
+    ?.split(" ")
+    .filter((layer) => !/^Detectors/i.test(layer))
+    .join(" ") || undefined;
+
 const getWslEnvEntryName = (entry: string): string => {
   const slashIndex = entry.indexOf("/");
   return slashIndex === -1 ? entry : entry.slice(0, slashIndex);
@@ -551,7 +559,7 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
     const environment = yield* DesktopEnvironment.DesktopEnvironment;
     const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
     const backendExposure = yield* serverExposure.backendConfig;
-    const env = yield* HostProcess.Environment;
+    const hostEnv = yield* HostProcess.Environment;
 
     const bootstrap = {
       mode: "desktop" as const,
@@ -589,8 +597,9 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
       cwd: environment.backendCwd,
       env: {
         ...backendChildEnvPatch(),
+        __COMPAT_LAYER: withoutWindowsDetectorLayers(hostEnv.__COMPAT_LAYER),
         ELECTRON_RUN_AS_NODE: "1",
-        NODE_OPTIONS: backendNodeOptions(env.NODE_OPTIONS),
+        NODE_OPTIONS: backendNodeOptions(hostEnv.NODE_OPTIONS),
         T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
         T3CODE_CLI_PATH: Option.getOrUndefined(input.cliPath),
         [DESKTOP_HOST_SCOPE_ENV]: input.hostScope,
