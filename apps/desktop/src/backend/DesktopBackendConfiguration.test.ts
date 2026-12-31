@@ -639,7 +639,7 @@ describe("DesktopBackendConfiguration", () => {
           "env",
           "-u",
           "SHELL",
-          "PATH=/home/test user's/.nvm/versions/node/v22.0.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/test user/bin:/opt/test's tools/bin:/usr/bin:/bin",
+          "PATH=/home/test user/bin:/opt/test's tools/bin:/usr/bin:/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/sbin",
           nodePath,
           // Heap headroom, passed as a V8 execArg before the entry script (issue #21).
           "--max-old-space-size=4096",
