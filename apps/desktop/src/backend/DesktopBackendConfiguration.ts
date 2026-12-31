@@ -8,6 +8,7 @@ import {
   isValidDesktopReadinessProof,
 } from "@t3tools/shared/desktopReadinessProof";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { mergePathValues } from "@t3tools/shared/shell";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -146,11 +147,6 @@ const backendNodeOptions = (existing: string | undefined): string => {
   return trimmed.length > 0
     ? `${trimmed} ${DESKTOP_BACKEND_MAX_OLD_SPACE_FLAG}`
     : DESKTOP_BACKEND_MAX_OLD_SPACE_FLAG;
-};
-
-const nodeBinDirOf = (nodePath: string): string => {
-  const lastSlash = nodePath.lastIndexOf("/");
-  return lastSlash > 0 ? nodePath.slice(0, lastSlash) : "/usr/bin";
 };
 
 const backendChildEnvPatch = (): Record<string, string | undefined> =>
@@ -788,9 +784,8 @@ const resolveWslStartConfig = Effect.fn("desktop.backendConfiguration.resolveWsl
   // wsl.exe --exec omits the login-shell PATH needed to find provider CLIs and npm.
   const runtime = preflight.runtime;
   const launchPath =
-    runtime.kind === "executable"
-      ? `${WSL_SERVER_SYSTEM_PATH}:${preflight.resolvedPath}`
-      : `${nodeBinDirOf(runtime.nodePath)}:${WSL_SERVER_SYSTEM_PATH}:${preflight.resolvedPath}`;
+    mergePathValues(preflight.resolvedPath, WSL_SERVER_SYSTEM_PATH, "linux") ??
+    WSL_SERVER_SYSTEM_PATH;
   const command =
     runtime.kind === "executable"
       ? [runtime.entryPath]
