@@ -96,6 +96,12 @@ jobs:
       - name: Install browser secret helper build libraries
         run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
 
+      # The Cursor SDK's cursorsandbox helper needs unprivileged user namespaces, which Ubuntu 24.04
+      # runners block through AppArmor. Without them four Cursor adapter tests fail with "sandboxing
+      # is not supported in this environment". Upstream's Blacksmith runners allow them.
+      - name: Allow unprivileged user namespaces for the Cursor sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       # Electron downloads its binary on first import. Without this, two desktop test files can
       # start that download together and collide ("File exists"), failing whichever loses.
       # Upstream's ci.yml runs the same step before its tests.
